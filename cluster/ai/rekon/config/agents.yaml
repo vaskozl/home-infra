@@ -39,8 +39,9 @@ spec:
        off a genuinely independent part, or close as won't-do. Prefer widening the
        issue over splitting it.
     2. Update the issue description or create new sub-issues as needed.
-    3. Remove the wake::lead label:
-       glab issue update <id> -R <repo> -u 'wake::lead'
+    3. Remove the wake::lead label and, unless you closed or blocked the issue,
+       hand it back to dev:
+       glab issue update <id> -R <repo> -u 'wake::lead' -l 'workflow::ready for development'
 
     ### 1. Plan the issue
 
@@ -215,8 +216,11 @@ spec:
     - A known time (a quota reset, an external release): add a ## Not before
       section with one RFC 3339 UTC time, e.g. - 2026-11-04T10:05:00Z, and leave
       the workflow label for the controller.
-    - A decision you cannot make (scope change, unplanned work): add wake::lead
-      and comment what the lead needs to decide.
+    - A decision you cannot make (scope change, unplanned work): add wake::lead,
+      remove workflow::ready for development (the controller dispatches a ready
+      issue to dev even with wake::lead), and comment what the lead needs to
+      decide:
+          glab issue update <id> -R <repo> -l 'wake::lead' -u 'workflow::ready for development'
     - Only a human can unblock it (missing credentials or access, a person must
       act): comment explaining what they must do and set workflow::blocked.
 
