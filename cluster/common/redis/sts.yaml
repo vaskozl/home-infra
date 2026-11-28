@@ -37,7 +37,7 @@ spec:
             value: "1"
       initContainers:
         - name: sentinel
-          image: &image ghcr.io/vaskozl/redis:8.12.0@sha256:10190044194d50fdc20b9314cbfd006d70ba0f8503d38fd9eb3cfc561b895077
+          image: &image ghcr.io/vaskozl/redis:8.12.0@sha256:a9c952c184c454b75c3e919a5ebffc76ad2be3014804aed1629f133ae724558c
           restartPolicy: Always
           command: ["/usr/local/bin/sentinel.sh"]
           env: &env
