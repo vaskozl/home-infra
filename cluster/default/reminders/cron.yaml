@@ -12,7 +12,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: msmtp
-              image: ghcr.io/vaskozl/busybox:latest@sha256:d9d5dcba0cbabbef4af31f05675bd027faf086dd55e42665e8a14e3e5ff6776a
+              image: ghcr.io/vaskozl/busybox:latest@sha256:4edd92df07c44a5ec023eeb6fa9d489e024cc4032869eb815125147b8282878a
               env:
                 - name: SMTPHOST
                   value: mx-maddy.mailserver.svc.cluster.local:2225
