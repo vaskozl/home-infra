@@ -16,7 +16,7 @@ spec:
       serviceAccountName: kube-network-policies
       containers:
         - name: kube-network-policies
-          image: ghcr.io/vaskozl/kube-network-policies:1.1.2@sha256:70855d1638a752ac88b94e68ecabca5a9f3e81367352e91c1689fe5e5f827f5e
+          image: ghcr.io/vaskozl/kube-network-policies:1.1.2@sha256:6b9db5047db5a80921fa99d1495d05a24480ad55670d05f2b542c9123514935c
           args:
             - --hostname-override=$(MY_NODE_NAME)
             - -v=1
