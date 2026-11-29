@@ -1,7 +1,7 @@
 version: '3'
 services:
   syncthing:
-    image: ghcr.io/vaskozl/syncthing:2.1.7@sha256:e001542760db3fbc8e65f47981075a67437cb5fb3648e9feb12be716e48e289e
+    image: ghcr.io/vaskozl/syncthing:2.1.7@sha256:26077989ef7e5321f799bbd109a34cefe70574a7b097bbbcd457ed5a4bb81169
     container_name: syncthing
     restart: unless-stopped
     network_mode: host
