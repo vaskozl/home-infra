@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vaskozl/fluent-bit
-              tag: 5.2.0@sha256:0f5c23fb13555043db39bad64bf1b0ca601031354ee4b579943e56a99cdb32e7
+              tag: 5.2.0@sha256:c98e85a32f24ac3cfe143ea42d5e2d8cb8e3072fcf899e25f92143261636cc4f
             args: [-c, "/config/fluent-bit.yaml"]
             probes:
               liveness:
