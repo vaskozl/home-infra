@@ -1,0 +1,17 @@
+apiVersion: v1alpha1
+kind: apkoimages
+metadata:
+  workspace: doudous
+spec:
+  name: google-siglip2-so400m-patch16-256-fp16
+  includes: [wolfi-base]
+  tags: [latest]
+  registries:
+    - ghcr.io/veroso-com/google-siglip2-so400m-patch16-256-fp16
+  versionFrom: google-siglip2-so400m-patch16-256-fp16
+  config: |
+    contents:
+      packages:
+        - google-siglip2-so400m-patch16-256-fp16
+    archs:
+      - amd64
