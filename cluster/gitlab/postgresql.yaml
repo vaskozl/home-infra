@@ -30,7 +30,7 @@ spec:
                   key: postgresql-postgres-password
             image:
               repository: pgautoupgrade/pgautoupgrade
-              tag: 18.7-debian@sha256:84195717c5f3ff0de2b9c0c4744a269fbe31a893c2fc4ae21136e689ffe4cd52
+              tag: 18.7-debian@sha256:9629733f68f9226b2bcff9523899ef47bfd73ed7c89bf8877c6b62b77dd0ab5b
             probes:
               # Generous liveness margin: a saturated node makes pg_isready slow,
               # and restarting postgres never fixes an I/O stall.
