@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vaskozl/oauth2-proxy
-              tag: 7.15.6@sha256:64e58ccaf0d9a56994f6cc58bbdde371e87162b7aafc882f80282ba36affd18a
+              tag: 7.15.6@sha256:97034412dc81ab0276cd24c749487daa45f48c5dc2814052cd45e8c661530c4f
             envFrom:
               - secretRef:
                   name: oauth2-proxy-env
