@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://gitlab.sko.ai/doudous/rekon/-/raw/main/apps/pkgupdate/types/objects.schema.json
+# Images that must never run at different versions: each group bumps its
+# members in one MR. A group cannot span repos. Flux stays out: its images move
+# with gotk-components via the Flux install command.
+apiVersion: v1alpha1
+kind: dependencygroups
+metadata:
+  workspace: doudous
+spec:
+  name: rekon
+  dependencies:
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, registry.sko.ai/doudous/rekon/pkgupdate]
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, registry.sko.ai/doudous/rekon/agent]
+---
+apiVersion: v1alpha1
+kind: dependencygroups
+metadata:
+  workspace: doudous
+spec:
+  name: rekon apps
+  dependencies:
+    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/veroso-com/rekon-veroso]
+    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/veroso-com/rekon-veroso-decide]
+    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/vaskozl/rekon-wiki]
+---
+apiVersion: v1alpha1
+kind: dependencygroups
+metadata:
+  workspace: doudous
+spec:
+  name: cert-manager
+  dependencies:
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/vaskozl/cert-manager-controller]
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/vaskozl/cert-manager-cainjector]
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/vaskozl/cert-manager-acmesolver]
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/vaskozl/cert-manager-webhook]
+---
+apiVersion: v1alpha1
+kind: dependencygroups
+metadata:
+  workspace: doudous
+spec:
+  name: immich
+  dependencies:
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/immich-app/immich-server]
+    - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/immich-app/immich-machine-learning]
