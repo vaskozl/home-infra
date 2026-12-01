@@ -1,0 +1,17 @@
+apiVersion: v1alpha1
+kind: apkoimages
+metadata:
+  workspace: doudous
+spec:
+  name: baselabs-elephant-1-int8
+  includes: [wolfi-base]
+  tags: [latest]
+  registries:
+    - ghcr.io/veroso-com/baselabs-elephant-1-int8
+  versionFrom: baselabs-elephant-1-int8
+  config: |
+    contents:
+      packages:
+        - baselabs-elephant-1-int8
+    archs:
+      - amd64
