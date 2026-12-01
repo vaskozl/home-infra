@@ -21,7 +21,7 @@ spec:
             fsGroupChangePolicy: OnRootMismatch
           containers:
             - name: renovate
-              image: ghcr.io/vaskozl/renovate:45.6.3@sha256:de14694ec0a5b0c471270b528be2b765d21c8e82c862da9a0861e2453c6bf8c6
+              image: ghcr.io/vaskozl/renovate:45.6.4@sha256:6ad5e1d25ad6c6a0180237a8f96eb9e034efbd3474cf600c3ba9f42beff17812
               # Environment Variables
               env:
                 - name: LOG_LEVEL
