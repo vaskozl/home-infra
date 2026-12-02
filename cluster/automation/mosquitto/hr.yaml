@@ -28,7 +28,7 @@ spec:
               - exec mosquitto -c "/config/$(hostname).conf"
             image:
               repository: ghcr.io/vaskozl/mosquitto
-              tag: 2.1.4@sha256:7751cfaf7bd7440ece65c261b5b82a22457a1ad59d559ff9747a0aff488e45dd
+              tag: 2.1.4@sha256:b43345c801e664bed6848b577166070f8f64ace477d856ba8999d83384f528ab
             probes:
               liveness:
                 enabled: true
