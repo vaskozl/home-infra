@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/cronjob-batch-v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: apks-prune
+  namespace: gitlab
+spec:
+  schedule: "15 5 * * *"
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          containers:
+            - name: prune
+              image: ghcr.io/vaskozl/perl-mojolicious:9.54@sha256:2d12760916e9c8d03e8e5384bdc33d8f69b6de88640b12a954d2bb19e506c4e8
+              args: [/script/apks-prune.pl]
+              env:
+                - name: GITLAB_HOST
+                  value: https://gitlab.sko.ai
+                # read_api on doudous/packages, to download its archive.
+                - name: GITLAB_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: apks-prune
+                      key: GITLAB_TOKEN
+                - name: KEEP
+                  value: "3"
+                - name: TMPDIR
+                  value: /tmp
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 568
+                runAsGroup: 568
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: apks
+                  mountPath: /apks
+                  readOnly: true
+                - name: script
+                  mountPath: /script
+                - name: tmp
+                  mountPath: /tmp
+          restartPolicy: Never
+          volumes:
+            - name: apks
+              persistentVolumeClaim:
+                claimName: apk-repo-pvc
+                readOnly: true
+            - name: script
+              configMap:
+                name: apks-prune-script
+            - name: tmp
+              emptyDir: {}
