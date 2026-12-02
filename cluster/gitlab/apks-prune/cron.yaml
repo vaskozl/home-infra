@@ -14,6 +14,30 @@ spec:
       backoffLimit: 0
       template:
         spec:
+          # wolfictl signs the index; its binary runs as is on the wolfi perl image.
+          initContainers:
+            - name: wolfictl
+              image: ghcr.io/vaskozl/wolfictl:0.39.34@sha256:860e228245ee63bc1a7cce5c9b9fa65a3f5f9d12d3ff374005c57399f6f9650c
+              command: [cp, /usr/bin/wolfictl, /tools/wolfictl]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 568
+                runAsGroup: 568
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
           containers:
             - name: prune
               image: ghcr.io/vaskozl/perl-mojolicious:9.54@sha256:2d12760916e9c8d03e8e5384bdc33d8f69b6de88640b12a954d2bb19e506c4e8
@@ -21,6 +45,11 @@ spec:
               # pieces carry their own name as origin, hence the glob.
               args:
                 - /script/apks-prune.pl
+                - --dry-run
+                - --keep=3
+                - --wolfictl=/tools/wolfictl
+                - --signing-key=/keys/melange.rsa
+                - --
                 - alps
                 - alsa-ucm-conf
                 - alsa-utils
@@ -121,36 +150,52 @@ spec:
                 - zsh-history-substring-search
                 - zsh-syntax-highlighting
               env:
-                - name: KEEP
-                  value: "3"
+                - name: TMPDIR
+                  value: /tmp
               resources:
                 requests:
                   cpu: 20m
                   memory: 64Mi
                 limits:
-                  memory: 256Mi
+                  memory: 512Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
                   drop: ["ALL"]
                 readOnlyRootFilesystem: true
-                runAsNonRoot: true
-                runAsUser: 568
-                runAsGroup: 568
+                # Same owner as the CI jobs that write the repo.
+                runAsUser: 0
+                runAsGroup: 0
                 seccompProfile:
                   type: RuntimeDefault
               volumeMounts:
                 - name: apks
                   mountPath: /apks
+                - name: keys
+                  mountPath: /keys
                   readOnly: true
                 - name: script
                   mountPath: /script
+                - name: tmp
+                  mountPath: /tmp
+                - name: tools
+                  mountPath: /tools
+                  readOnly: true
           restartPolicy: Never
           volumes:
             - name: apks
               persistentVolumeClaim:
                 claimName: apk-repo-pvc
-                readOnly: true
+            # melange.rsa, the packages CI MELANGE_RSA key. Only needed without --dry-run.
+            - name: keys
+              secret:
+                secretName: apks-signing-key
+                optional: true
+                defaultMode: 0400
             - name: script
               configMap:
                 name: apks-prune-script
+            - name: tmp
+              emptyDir: {}
+            - name: tools
+              emptyDir: {}

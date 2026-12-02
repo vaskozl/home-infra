@@ -1,20 +1,44 @@
 #!/usr/bin/env perl
-# Usage: apks-prune.pl ORIGIN[:ARCH,...]...
-#
-# Lists the packages in the apk repo that would be withdrawn: those whose
-# origin matches no ORIGIN built for that arch, and those older than the
-# newest $KEEP versions of the same package name. ORIGIN may contain * and
-# without :ARCH means every arch.
-# Dry-run only: nothing on the repo volume is modified.
+# Withdraws packages from the apk repo: those whose origin matches no ORIGIN
+# built for that arch, those a newer build of their origin no longer
+# produces, and those older than the newest --keep versions of their name.
+# ORIGIN may contain *; without :ARCH it is built for every --arch.
 use strict;
 use warnings;
+use File::Basename qw(basename);
+use File::Temp qw(tempdir);
+use Getopt::Long qw(GetOptions);
+use POSIX qw(_exit);
 
-my $repo   = $ENV{APK_REPO}     // '/apks';
-my @arches = split ' ', ($ENV{ARCHES} // 'x86_64 aarch64');
-my $keep   = $ENV{KEEP}         // 3;
-my $min    = $ENV{MIN_PACKAGES} // 50;
-die "KEEP must be >= 1\n" unless $keep =~ /^\d+$/ && $keep >= 1;
-die "only ${\ scalar @ARGV} built origins given, expected >= $min: aborting\n" if @ARGV < $min;
+my %opt = (
+  repo          => '/apks',
+  arch          => [],
+  keep          => 3,
+  'min-built'   => 50,
+  'signing-key' => '/keys/melange.rsa',
+  wolfictl      => 'wolfictl',
+  settle        => 60,
+);
+GetOptions(\%opt, 'repo=s', 'arch=s@', 'keep=i', 'min-built=i', 'dry-run', 'signing-key=s',
+  'wolfictl=s', 'settle=i', 'help')
+  or usage(2);
+usage(0) if $opt{help};
+
+sub usage {
+  print STDERR <<"USAGE";
+usage: $0 [--dry-run] [--repo DIR] [--arch ARCH]... [--keep N] [--min-built N]
+       [--signing-key FILE] [--wolfictl PATH] [--settle SECONDS] ORIGIN[:ARCH,...]...
+USAGE
+  exit $_[0];
+}
+
+my @arches = @{ $opt{arch} } ? @{ $opt{arch} } : qw(x86_64 aarch64);
+my $keep   = $opt{keep};
+my $dry    = $opt{'dry-run'};
+die "--keep must be >= 1\n" if $keep < 1;
+die "only ${\ scalar @ARGV} built origins given, expected >= $opt{'min-built'}: aborting\n"
+  if @ARGV < $opt{'min-built'};
+die "signing key $opt{'signing-key'} not readable\n" unless $dry || -r $opt{'signing-key'};
 
 my %suffix = (alpha => -4, beta => -3, pre => -2, rc => -1, cvs => 1, svn => 2, git => 3, hg => 4, p => 5);
 
@@ -23,14 +47,36 @@ my @built = map {
   my $re = join '.*', map { quotemeta } split /\*/, $origin, -1;
   [qr/^$re$/, $arch ? [split /,/, $arch] : \@arches];
 } @ARGV;
-printf "%d built origins, keeping newest %d versions\n", scalar @built, $keep;
+printf "%d built origins, keeping newest %d versions%s\n", scalar @built, $keep, $dry ? ', dry run' : '';
 
+my $failed = 0;
 for my $arch (@arches) {
-  my $index = "$repo/$arch/APKINDEX.tar.gz";
+  my $dir   = "$opt{repo}/$arch";
+  my $index = "$dir/APKINDEX.tar.gz";
   unless (-f $index) { print "$arch: no $index, skipping\n"; next }
 
+  my $before = fingerprint($index);
+  my @pkgs   = read_index($index);
+  my @plan   = plan($arch, @pkgs);
+  my $verb   = $dry ? 'would withdraw' : 'withdrawing';
+  my $bytes  = 0;
+  for (@plan) {
+    my ($p, $why) = @$_;
+    $bytes += $p->{S} // 0;
+    print "$arch: $verb $p->{P}-$p->{V}.apk: $why\n";
+  }
+  printf "%s: %s %d of %d packages, %.1f MiB\n", $arch, $verb, scalar @plan, scalar @pkgs, $bytes / 2**20;
+  next if $dry || !@plan;
+
+  eval { withdraw($arch, $dir, $before, scalar @pkgs, map { "$_->[0]{P}-$_->[0]{V}" } @plan); 1 }
+    or do { print STDERR "$arch: $@"; $failed = 1 };
+}
+exit $failed;
+
+sub plan {
+  my ($arch, @pkgs) = @_;
   my (%by_name, @withdraw);
-  for my $p (read_index($index)) {
+  for my $p (@pkgs) {
     my $origin = $p->{o} // $p->{P};
     if (!is_built($origin, $arch)) {
       push @withdraw, [$p, "origin $origin not built for $arch"];
@@ -54,14 +100,81 @@ for my $arch (@arches) {
       push @withdraw, map { [$_, "older than newest $keep ($v[0]{V})"] } @v[$keep .. $#v];
     }
   }
+  return sort { $a->[0]{P} cmp $b->[0]{P} || vercmp($b->[0]{V}, $a->[0]{V}) } @withdraw;
+}
 
-  my $bytes = 0;
-  for (sort { $a->[0]{P} cmp $b->[0]{P} || vercmp($b->[0]{V}, $a->[0]{V}) } @withdraw) {
-    my ($p, $why) = @$_;
-    $bytes += $p->{S} // 0;
-    print "$arch: would withdraw $p->{P}-$p->{V}.apk: $why\n";
+# Writes a re-signed index without @gone next to the live one and renames it
+# into place. The packages CI rewrites the index on the same volume without a
+# lock, so the swap is skipped if the index changed since it was read, and
+# .apk files are only deleted if their entries are still absent after
+# --settle seconds (a build that read the old index may have put them back).
+sub withdraw {
+  my ($arch, $dir, $before, $count, @gone) = @_;
+  my $index = "$dir/APKINDEX.tar.gz";
+  my $new   = "$index.new";
+  my $tmp   = tempdir(CLEANUP => 1);
+  my $list  = "$tmp/withdraw";
+  open my $fh, '>', $list or die "$list: $!\n";
+  print $fh "$_\n" for @gone;
+  close $fh or die "$list: $!\n";
+
+  my $ok = eval {
+    run_wolfictl($index, $new, $list);
+    my %left = map { ("$_->{P}-$_->{V}" => 1) } read_index($new);
+    my @kept = grep { $left{$_} } @gone;
+    die "new index still has @kept\n" if @kept;
+    die "new index has ", scalar keys %left, " packages, expected ", $count - @gone, "\n"
+      if keys %left != $count - @gone;
+    my $sig = '.SIGN.RSA256.' . basename($opt{'signing-key'}) . '.pub';
+    die "new index is not signed with $sig\n" unless grep { $_ eq $sig } tar_list($new);
+    die "index changed while pruning, retrying next run\n" if fingerprint($index) ne $before;
+    chmod 0644, $new or die "chmod $new: $!\n";
+    unlink "$index.bak";
+    link $index, "$index.bak" or die "backing up $index: $!\n";
+    rename $new, $index or die "renaming $new: $!\n";
+    1;
+  };
+  unless ($ok) { unlink $new; die $@ }
+  print "$arch: swapped index, ", scalar @gone, " packages withdrawn\n";
+
+  sleep $opt{settle};
+  my %back = map { ("$_->{P}-$_->{V}" => 1) } read_index($index);
+  my @delete = grep { !$back{$_} } @gone;
+  printf STDERR "%s: %d withdrawn packages are back in the index, keeping their files\n", $arch, @gone - @delete
+    if @delete < @gone;
+  my $deleted = 0;
+  for (@delete) {
+    if (unlink "$dir/$_.apk") { $deleted++ }
+    else                      { print STDERR "$arch: deleting $_.apk: $!\n" }
   }
-  printf "%s: would withdraw %d packages, %.1f MiB\n", $arch, scalar @withdraw, $bytes / 2**20;
+  print "$arch: deleted $deleted of ", scalar @delete, " files\n";
+}
+
+sub run_wolfictl {
+  my ($index, $new, $list) = @_;
+  my $pid = fork // die "fork: $!\n";
+  if (!$pid) {
+    # Not die: that would unwind into the caller's eval in the child.
+    open(STDIN, '<', $index) && open(STDOUT, '>', $new)
+      && exec $opt{wolfictl}, 'withdraw', '--signing-key', $opt{'signing-key'}, '--packages-file', $list;
+    print STDERR "running $opt{wolfictl}: $!\n";
+    _exit(127);
+  }
+  waitpid $pid, 0;
+  die "wolfictl withdraw failed: exit ", $? >> 8, "\n" if $?;
+}
+
+sub fingerprint {
+  my @s = stat $_[0] or die "$_[0]: $!\n";
+  return join ':', @s[1, 7, 9];
+}
+
+sub tar_list {
+  my ($file) = @_;
+  open my $fh, '-|', 'tar', '-tzf', $file or die "$file: $!\n";
+  chomp(my @names = <$fh>);
+  close $fh or die "listing $file failed\n";
+  return @names;
 }
 
 sub is_built {
