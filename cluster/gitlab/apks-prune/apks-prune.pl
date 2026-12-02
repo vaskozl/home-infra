@@ -2,7 +2,8 @@
 # Withdraws packages from the apk repo: those whose origin matches no ORIGIN
 # built for that arch, those a newer build of their origin no longer
 # produces, and those older than the newest --keep versions of their name.
-# ORIGIN may contain *; without :ARCH it is built for every --arch.
+# ORIGINs come from the arguments and --origins-file, one per line; ORIGIN
+# may contain *, and without :ARCH it is built for every --arch.
 use strict;
 use warnings;
 use File::Basename qw(basename);
@@ -20,14 +21,15 @@ my %opt = (
   settle        => 60,
 );
 GetOptions(\%opt, 'repo=s', 'arch=s@', 'keep=i', 'min-built=i', 'dry-run', 'signing-key=s',
-  'wolfictl=s', 'settle=i', 'help')
+  'wolfictl=s', 'settle=i', 'origins-file=s', 'help')
   or usage(2);
 usage(0) if $opt{help};
 
 sub usage {
   print STDERR <<"USAGE";
 usage: $0 [--dry-run] [--repo DIR] [--arch ARCH]... [--keep N] [--min-built N]
-       [--signing-key FILE] [--wolfictl PATH] [--settle SECONDS] ORIGIN[:ARCH,...]...
+       [--signing-key FILE] [--wolfictl PATH] [--settle SECONDS] [--origins-file FILE]
+       [ORIGIN[:ARCH,...]...]
 USAGE
   exit $_[0];
 }
@@ -36,8 +38,13 @@ my @arches = @{ $opt{arch} } ? @{ $opt{arch} } : qw(x86_64 aarch64);
 my $keep   = $opt{keep};
 my $dry    = $opt{'dry-run'};
 die "--keep must be >= 1\n" if $keep < 1;
-die "only ${\ scalar @ARGV} built origins given, expected >= $opt{'min-built'}: aborting\n"
-  if @ARGV < $opt{'min-built'};
+my @origins = @ARGV;
+if (defined $opt{'origins-file'}) {
+  open my $fh, '<', $opt{'origins-file'} or die "$opt{'origins-file'}: $!\n";
+  push @origins, map { /(\S+)/ ? $1 : () } <$fh>;
+}
+die "only ${\ scalar @origins} built origins given, expected >= $opt{'min-built'}: aborting\n"
+  if @origins < $opt{'min-built'};
 die "signing key $opt{'signing-key'} not readable\n" unless $dry || -r $opt{'signing-key'};
 
 my %suffix = (alpha => -4, beta => -3, pre => -2, rc => -1, cvs => 1, svn => 2, git => 3, hg => 4, p => 5);
@@ -46,7 +53,7 @@ my @built = map {
   my ($origin, $arch) = split /:/, $_, 2;
   my $re = join '.*', map { quotemeta } split /\*/, $origin, -1;
   [qr/^$re$/, $arch ? [split /,/, $arch] : \@arches];
-} @ARGV;
+} @origins;
 printf "%d built origins, keeping newest %d versions%s\n", scalar @built, $keep, $dry ? ', dry run' : '';
 
 my $failed = 0;
@@ -142,12 +149,13 @@ sub withdraw {
   my @delete = grep { !$back{$_} } @gone;
   printf STDERR "%s: %d withdrawn packages are back in the index, keeping their files\n", $arch, @gone - @delete
     if @delete < @gone;
-  my $deleted = 0;
+  my ($deleted, $freed) = (0, 0);
   for (@delete) {
-    if (unlink "$dir/$_.apk") { $deleted++ }
+    my $size = -s "$dir/$_.apk" // 0;
+    if (unlink "$dir/$_.apk") { $deleted++; $freed += $size }
     else                      { print STDERR "$arch: deleting $_.apk: $!\n" }
   }
-  print "$arch: deleted $deleted of ", scalar @delete, " files\n";
+  printf "%s: deleted %d of %d files, freed %.1f MiB\n", $arch, $deleted, scalar @delete, $freed / 2**20;
 }
 
 sub run_wolfictl {
