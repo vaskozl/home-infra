@@ -44,7 +44,6 @@ spec:
               # The doudous/packages main pipeline writes origins.txt.
               args:
                 - /script/apks-prune.pl
-                - --dry-run
                 - --keep=3
                 - --wolfictl=/tools/wolfictl
                 - --signing-key=/keys/melange.rsa
@@ -57,7 +56,7 @@ spec:
                   cpu: 20m
                   memory: 64Mi
                 limits:
-                  memory: 512Mi
+                  memory: 1Gi
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
