@@ -1,29 +1,29 @@
 #!/usr/bin/env perl
+# Usage: apks-prune.pl ORIGIN[:ARCH,...]...
+#
 # Lists the packages in the apk repo that would be withdrawn: those whose
-# origin is no longer built for that arch by doudous/packages, and those
-# older than the newest $KEEP versions of the same package name.
+# origin matches no ORIGIN built for that arch, and those older than the
+# newest $KEEP versions of the same package name. ORIGIN may contain * and
+# without :ARCH means every arch.
 # Dry-run only: nothing on the repo volume is modified.
 use strict;
 use warnings;
-use File::Temp qw(tempdir);
-use Mojo::UserAgent;
 
-my $repo    = $ENV{APK_REPO}     // '/apks';
-my @arches  = split ' ', ($ENV{ARCHES} // 'x86_64 aarch64');
-my $keep    = $ENV{KEEP}         // 3;
-my $min     = $ENV{MIN_PACKAGES} // 50;
-my $project = $ENV{PROJECT}      // 'doudous/packages';
-my $ref     = $ENV{REF}          // 'main';
-my $host    = $ENV{GITLAB_HOST}  or die "GITLAB_HOST not set\n";
-my $token   = $ENV{GITLAB_TOKEN} or die "GITLAB_TOKEN not set\n";
+my $repo   = $ENV{APK_REPO}     // '/apks';
+my @arches = split ' ', ($ENV{ARCHES} // 'x86_64 aarch64');
+my $keep   = $ENV{KEEP}         // 3;
+my $min    = $ENV{MIN_PACKAGES} // 50;
 die "KEEP must be >= 1\n" unless $keep =~ /^\d+$/ && $keep >= 1;
+die "only ${\ scalar @ARGV} built origins given, expected >= $min: aborting\n" if @ARGV < $min;
 
 my %suffix = (alpha => -4, beta => -3, pre => -2, rc => -1, cvs => 1, svn => 2, git => 3, hg => 4, p => 5);
 
-my @built = built_origins();
-my $n = @built;
-die "only $n package yamls in $project\@$ref, expected >= $min: aborting\n" if $n < $min;
-print "$n package yamls in $project\@$ref, keeping newest $keep versions\n";
+my @built = map {
+  my ($origin, $arch) = split /:/, $_, 2;
+  my $re = join '.*', map { quotemeta } split /\*/, $origin, -1;
+  [qr/^$re$/, $arch ? [split /,/, $arch] : \@arches];
+} @ARGV;
+printf "%d built origins, keeping newest %d versions\n", scalar @built, $keep;
 
 for my $arch (@arches) {
   my $index = "$repo/$arch/APKINDEX.tar.gz";
@@ -38,9 +38,21 @@ for my $arch (@arches) {
       push @{ $by_name{ $p->{P} } }, $p;
     }
   }
+  # A subpackage dropped from a yaml keeps its origin, so it is stale once the
+  # origin's newest build no longer produces it.
+  my %newest;
+  for (map { @$_ } values %by_name) {
+    my $o = $_->{o} // $_->{P};
+    $newest{$o} = $_->{V} if !defined $newest{$o} || vercmp($_->{V}, $newest{$o}) > 0;
+  }
   for my $name (sort keys %by_name) {
     my @v = sort { vercmp($b->{V}, $a->{V}) } @{ $by_name{$name} };
-    push @withdraw, map { [$_, "older than newest $keep ($v[0]{V})"] } @v[$keep .. $#v];
+    my $o = $v[0]{o} // $name;
+    if (vercmp($v[0]{V}, $newest{$o}) != 0) {
+      push @withdraw, map { [$_, "not in newest $o build ($newest{$o})"] } @v;
+    } else {
+      push @withdraw, map { [$_, "older than newest $keep ($v[0]{V})"] } @v[$keep .. $#v];
+    }
   }
 
   my $bytes = 0;
@@ -55,91 +67,11 @@ for my $arch (@arches) {
 sub is_built {
   my ($origin, $arch) = @_;
   for (@built) {
-    my ($origins, $arches) = @$_;
-    return 1 if (grep { $_ eq $arch } @$arches) && grep { $origin =~ $_ } @$origins;
+    my ($re, $arches) = @$_;
+    return 1 if $origin =~ $re && grep { $_ eq $arch } @$arches;
   }
   return 0;
 }
-
-# Returns, per package yaml, the origins it produces (package.name, plus
-# subpackage names: melange gives ranged subpackages their own name as
-# origin) as anchored patterns with the arches they are built for.
-sub built_origins {
-  my $dir = tempdir(CLEANUP => 1);
-  (my $id = $project) =~ s{/}{%2F}g;
-  my $res = Mojo::UserAgent->new(max_redirects => 3, inactivity_timeout => 60)
-    ->get("$host/api/v4/projects/$id/repository/archive.tar.gz?sha=$ref" => {'PRIVATE-TOKEN' => $token})
-    ->result;
-  die "fetching $project archive: ", $res->code, "\n" unless $res->is_success;
-  $res->save_to("$dir/src.tar.gz");
-  system('tar', '-xzf', "$dir/src.tar.gz", '-C', $dir) == 0 or die "extracting $project archive failed\n";
-
-  my @built;
-  for my $file (glob "$dir/*/*.yaml") {
-    my ($arch, @origins) = parse_package($file) or next;
-    push @built, [\@origins, @$arch ? $arch : [@arches]];
-  }
-  return @built;
-}
-
-# Reads package.name, package.target-architecture, vars, var-transforms and
-# subpackage names without a YAML parser: melange yamls keep them as plain
-# scalars at fixed indents under their top-level keys.
-sub parse_package {
-  my ($file) = @_;
-  open my $fh, '<', $file or die "$file: $!\n";
-  my ($top, $list, $name, @arch, %vars, @subs, @transforms) = ('');
-  while (<$fh>) {
-    next if /^\s*#/ || !/\S/;
-    s/\s+#.*//;
-    if (/^([\w-]+):/) { ($top, $list) = ($1, 0); next }
-    if ($top eq 'package') {
-      if (/^  name:\s*(.*?)\s*$/) {
-        $name = unquote($1);
-        $list = 0;
-      } elsif (/^  target-architecture:\s*(.*?)\s*$/) {
-        my $v = $1;
-        $list = $v eq '';
-        push @arch, map { unquote($_) } split /\s*,\s*/, $1 if $v =~ /^\[\s*(.*?)\s*\]$/;
-      } elsif (/^  \S/) {
-        $list = 0;
-      } elsif ($list && /^\s+-\s*(\S+)/) {
-        push @arch, unquote($1);
-      }
-    } elsif ($top eq 'vars' && /^  ([\w-]+):\s*(.*?)\s*$/) {
-      $vars{$1} = unquote($2);
-    } elsif ($top eq 'var-transforms' && /^  (?:- |  )(from|match|replace|to):\s*(.*?)\s*$/) {
-      push @transforms, {} if $1 eq 'from' || !@transforms;
-      $transforms[-1]{$1} = unquote($2);
-    } elsif ($top eq 'subpackages' && /^(?:  - |    )name:\s*(.*?)\s*$/) {
-      push @subs, unquote($1);
-    }
-  }
-  return unless $name;
-
-  my $expand = sub {
-    my ($t) = @_;
-    $t =~ s/\$\{\{\s*vars\.([\w-]+)\s*\}\}/$vars{$1} \/\/ $&/ge;
-    return $t =~ s/\$\{\{\s*package\.name\s*\}\}/$name/gr;
-  };
-  for my $x (@transforms) {
-    next unless defined $x->{to} && defined $x->{match};
-    my $v = $expand->($x->{from} // '');
-    my $replace = $x->{replace} // '';
-    $v =~ s/$x->{match}/my @c = @{^CAPTURE}; $replace =~ s{\$(\d+)}{$c[$1 - 1] \/\/ ''}ger/e;
-    $vars{ $x->{to} } = $v;
-  }
-
-  my @origins = (qr/^\Q$name\E$/);
-  for my $t (map { $expand->($_) } @subs) {
-    if ($t =~ /^\$\{\{/) { warn "$file: skipping subpackage $t\n"; next }
-    my $re = join '.+', map { quotemeta } split /\$\{\{.*?\}\}/, $t, -1;
-    push @origins, qr/^$re$/;
-  }
-  return (\@arch, @origins);
-}
-
-sub unquote { $_[0] =~ s/^(["'])(.*)\1$/$2/r }
 
 sub read_index {
   my ($file) = @_;
