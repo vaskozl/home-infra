@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/cronjob-batch-v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: apks-prune
+  namespace: gitlab
+spec:
+  schedule: "15 5 * * *"
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          # wolfictl signs the index; its binary runs as is on the wolfi perl image.
+          initContainers:
+            - name: wolfictl
+              image: ghcr.io/vaskozl/wolfictl:0.39.34@sha256:860e228245ee63bc1a7cce5c9b9fa65a3f5f9d12d3ff374005c57399f6f9650c
+              command: [cp, /usr/bin/wolfictl, /tools/wolfictl]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 568
+                runAsGroup: 568
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+          containers:
+            - name: prune
+              image: ghcr.io/vaskozl/perl-mojolicious:9.54@sha256:2d12760916e9c8d03e8e5384bdc33d8f69b6de88640b12a954d2bb19e506c4e8
+              # Origins doudous/packages builds, ORIGIN[:ARCH,...]. The groundhog fork
+              # pieces carry their own name as origin, hence the glob.
+              args:
+                - /script/apks-prune.pl
+                - --dry-run
+                - --keep=3
+                - --wolfictl=/tools/wolfictl
+                - --signing-key=/keys/melange.rsa
+                - --
+                - alps
+                - alsa-ucm-conf
+                - alsa-utils
+                - anubis
+                - baikal
+                - baselabs-elephant-1-int8:x86_64
+                - baselabs-groundhog-1-int8-fork-*:x86_64
+                - baselabs-groundhog-1-int8:x86_64
+                - baselabs-joey-1-bf16:x86_64
+                - blocky
+                - bootc
+                - bootc-baselayout
+                - bootc-kargs-zswap
+                - brightnessctl
+                - catatonit
+                - chrome-devtools-mcp
+                - claude
+                - composefs
+                - decide-export:x86_64
+                - dracut
+                - fcft
+                - flate
+                - forgit
+                - fuzzel
+                - golink
+                - google-siglip2-so400m-patch16-256-fp16:x86_64
+                - grim
+                - ignis
+                - impala
+                - intel-compute-runtime:x86_64
+                - intel-gmmlib:x86_64
+                - intel-graphics-compiler:x86_64
+                - intel-media-driver:x86_64
+                - iwd
+                - kitty
+                - kromgo
+                - kube-network-policies
+                - kubeconform
+                - libclc:x86_64
+                - libdisplay-info
+                - libva-intel-driver:x86_64
+                - libvpl:x86_64
+                - lidarr
+                - linux-firmware-full
+                - linux-lts
+                - linux-lts-initramfs
+                - lowbat-hibernate
+                - maddy
+                - mako
+                - mesa-full:x86_64
+                - minilb
+                - moarvm
+                - niri
+                - nori-desktop-config
+                - nori-user
+                - nqp
+                - ntfy
+                - onnxruntime
+                - openvino:x86_64
+                - ostree
+                - perl-email-date-format
+                - perl-mime-lite
+                - perl-mime-types
+                - perl-mojolicious
+                - pinewall-config
+                - pipewire-full
+                - playerctl
+                - powertop-service
+                - ppocrv6-tiny-models
+                - prometheus-node-exporter
+                - prowlarr
+                - radarr
+                - rakudo
+                - redstream
+                - rekon
+                - renovate-apk-indexer
+                - rest-server
+                - seatd
+                - seerr
+                - slurp
+                - sof-firmware:x86_64
+                - sonarr
+                - spirv-llvm-translator:x86_64
+                - ssh-agent-user
+                - swaybg
+                - swayidle
+                - swaylock
+                - synology-csi
+                - systemd-default-swapfile
+                - systemd-network-wifi-default
+                - thelounge
+                - tllist
+                - trusttunnel
+                - wireless-regdb
+                - wireplumber
+                - wolfi-scanner
+                - zsh-autosuggestions
+                - zsh-history-substring-search
+                - zsh-syntax-highlighting
+              env:
+                - name: TMPDIR
+                  value: /tmp
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+                # Same owner as the CI jobs that write the repo.
+                runAsUser: 0
+                runAsGroup: 0
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: apks
+                  mountPath: /apks
+                - name: keys
+                  mountPath: /keys
+                  readOnly: true
+                - name: script
+                  mountPath: /script
+                - name: tmp
+                  mountPath: /tmp
+                - name: tools
+                  mountPath: /tools
+                  readOnly: true
+          restartPolicy: Never
+          volumes:
+            - name: apks
+              persistentVolumeClaim:
+                claimName: apk-repo-pvc
+            # melange.rsa, the packages CI MELANGE_RSA key. Only needed without --dry-run.
+            - name: keys
+              secret:
+                secretName: apks-signing-key
+                optional: true
+                defaultMode: 0400
+            - name: script
+              configMap:
+                name: apks-prune-script
+            - name: tmp
+              emptyDir: {}
+            - name: tools
+              emptyDir: {}
