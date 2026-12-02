@@ -149,12 +149,13 @@ sub withdraw {
   my @delete = grep { !$back{$_} } @gone;
   printf STDERR "%s: %d withdrawn packages are back in the index, keeping their files\n", $arch, @gone - @delete
     if @delete < @gone;
-  my $deleted = 0;
+  my ($deleted, $freed) = (0, 0);
   for (@delete) {
-    if (unlink "$dir/$_.apk") { $deleted++ }
+    my $size = -s "$dir/$_.apk" // 0;
+    if (unlink "$dir/$_.apk") { $deleted++; $freed += $size }
     else                      { print STDERR "$arch: deleting $_.apk: $!\n" }
   }
-  print "$arch: deleted $deleted of ", scalar @delete, " files\n";
+  printf "%s: deleted %d of %d files, freed %.1f MiB\n", $arch, $deleted, scalar @delete, $freed / 2**20;
 }
 
 sub run_wolfictl {
