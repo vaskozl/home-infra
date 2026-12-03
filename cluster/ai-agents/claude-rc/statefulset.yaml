@@ -24,7 +24,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: claude
-          image: registry.sko.ai/doudous/rekon/agent:0.0.108@sha256:62f7628cd20bf6804c0bcb4db06dde38853ab23bd0f11f7f32bb4cc59f02bf27
+          image: registry.sko.ai/doudous/rekon/agent:0.0.108@sha256:2d229f7807f984f39e0460a61e596828666a8eafe011a255223a1c922bdfe05e
           command: [claude]
           args: [--dangerously-skip-permissions, remote-control]
           workingDir: /home/nonroot/code
