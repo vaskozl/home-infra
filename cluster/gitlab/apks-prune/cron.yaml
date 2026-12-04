@@ -17,7 +17,7 @@ spec:
           # wolfictl signs the index; its binary runs as is on the wolfi perl image.
           initContainers:
             - name: wolfictl
-              image: ghcr.io/vaskozl/wolfictl:0.39.34@sha256:21a1d53b8dd5a36b48af515c7fc6aab689da521c39cadd48651a491a23f2a619
+              image: ghcr.io/vaskozl/wolfictl:0.39.34@sha256:9353ea5b51e3e9cdcb7977c284cbaf42bd21aa0750edf5db0d608388743a3dec
               command: [cp, /usr/bin/wolfictl, /tools/wolfictl]
               resources:
                 requests:
