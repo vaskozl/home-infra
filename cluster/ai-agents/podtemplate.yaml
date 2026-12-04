@@ -55,8 +55,6 @@ template:
             value: postgres://postgres@127.0.0.1:15432/postgres?sslmode=disable
           - name: GITLAB_TOKEN
             valueFrom: {secretKeyRef: {name: rekon-env, key: GITLAB_TOKEN}}
-          - name: GITHUB_TOKEN
-            valueFrom: {secretKeyRef: {name: rekon-env, key: GITHUB_TOKEN}}
         resources:
           limits:
             cpu: 2
