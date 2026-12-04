@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vaskozl/trusttunnel
-              tag: 1.1.0@sha256:4b178a8aa8e1779acf6ed595e9183df870abf1d8748de651b8bab6a220e68267
+              tag: 1.1.0@sha256:25d51e6c4a862b149815a9f7c1581b992e90b03d617ae278b82fcbf952655436
             command: [trusttunnel, /config/vpn.toml, /config/hosts.toml]
             probes:
               liveness:
