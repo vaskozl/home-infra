@@ -336,8 +336,8 @@ spec:
         repository: vaskozl/prometheus-node-exporter
         # Keep digest out of `tag` — the subchart's daemonset.yaml runs
         # `semverCompare ">=1.4.0-0" .Values.image.tag` and chokes on `@sha256:`.
-        tag: 1.12.1
-        digest: sha256:a29bc4f7d654ef916cd305ea3ff51774864b1f02160c9fb2ec96791136fcc178
+        tag: 1.13.1
+        digest: sha256:b525350e72dd13a32704daa510240dea5e4e2ef35dc6efbf81b6d6767dec54d4
       extraArgs:
         - --collector.disable-defaults
         - --collector.uname
