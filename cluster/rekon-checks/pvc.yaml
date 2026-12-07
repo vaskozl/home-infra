@@ -1,0 +1,56 @@
+# The controller's work volume (ai/rekon-home): a PVC is namespaced, so this PV
+# mounts the NFS dir provisioned for that claim, as ai-agents does.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rekon-checks-rekon-home
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 100Gi
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: rekon-checks
+    name: rekon-home
+  mountOptions:
+    - nfsvers=3
+    - hard
+    - nolock
+    - nocto
+    - noatime
+    - nodiratime
+    - retrans=5
+    - rsize=131072
+    - wsize=131072
+  nfs:
+    server: syno.sko.ai
+    path: /volume3/k8s-volumes/ai-rekon-home-pvc-0a6c0315-050c-48d7-ab40-07a8d689361d
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rekon-home
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: rekon-checks-rekon-home
+  resources:
+    requests:
+      storage: 100Gi
+---
+# Go build and module caches, shared by every check pod and kept apart from
+# the agents' home.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: go-cache
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs-client
+  resources:
+    requests:
+      storage: 20Gi

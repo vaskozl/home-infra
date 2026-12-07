@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/namespace-v1.json
+# pkgupdate's check pods run untrusted repository code: this namespace holds no
+# Secret and grants its ServiceAccounts nothing.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rekon-checks
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
