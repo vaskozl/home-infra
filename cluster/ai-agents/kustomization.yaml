@@ -5,6 +5,8 @@ namespace: ai-agents
 resources:
   - _namespace.yaml
   - podtemplate.yaml
+  - podtemplate-check.yaml
+  - netpol-check.yaml
   - claude-rc
   - pvc.yaml
   - rbac.yaml

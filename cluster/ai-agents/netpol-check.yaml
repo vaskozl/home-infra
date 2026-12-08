@@ -1,14 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/networkpolicy-networking-v1.json
-# No ingress; egress to cluster DNS and the internet (Go module proxy, package
-# mirrors) only. The excepts cover pods, services, the LAN (NAS, GitLab, node
-# and LoadBalancer IPs) and its global IPv6 prefix.
+# Check pods run untrusted repository code: egress to cluster DNS and the
+# internet (Go module proxy, package mirrors) only. The excepts cover pods,
+# services, the LAN (NAS, GitLab, node and LoadBalancer IPs) and its global
+# IPv6 prefix. Ingress stays open to this namespace via ../common.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: checks
+  name: rekon-check-egress
 spec:
-  podSelector: {}
-  policyTypes: [Ingress, Egress]
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: rekon-check
+  policyTypes: [Egress]
   egress:
     - to:
         - namespaceSelector:

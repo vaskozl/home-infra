@@ -6,6 +6,7 @@ apiVersion: v1
 kind: PodTemplate
 metadata:
   name: rekon-check
+  namespace: ai-agents
 template:
   metadata:
     labels:
@@ -67,7 +68,7 @@ template:
           claimName: rekon-home
       - name: go-cache
         persistentVolumeClaim:
-          claimName: go-cache
+          claimName: rekon-check-go-cache
       - name: tmp
         emptyDir:
           sizeLimit: 4Gi

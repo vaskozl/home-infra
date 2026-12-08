@@ -7,6 +7,9 @@ rules:
     resources: ["pods"]
     verbs: ["get", "list", "watch", "create", "delete"]
   - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  - apiGroups: [""]
     resources: ["podtemplates"]
     verbs: ["get"]
 ---
@@ -53,3 +56,10 @@ roleRef:
   kind: ClusterRole
   name: view
   apiGroup: rbac.authorization.k8s.io
+---
+# Check pods' identity: bound to nothing, and its token is never mounted.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rekon-check
+automountServiceAccountToken: false
