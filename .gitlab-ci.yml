@@ -18,7 +18,7 @@ stages:
     name: ghcr.io/vaskozl/flate:0.8.2@sha256:095040c4c5a35ca03cd3099321e593da4742576a8152061b3af3a35f74482b14
     entrypoint: [""]
   variables:
-    FLATE_VERSION: "0.6.5"
+    FLATE_VERSION: "0.8.2"
     FLATE_CACHE_DIR: "$CI_PROJECT_DIR/.cache/flate"
     FLATE_CACHE_POLICY: pull
     # On a watchdog SIGQUIT, dump the stack of every thread, including the
@@ -49,3 +49,6 @@ flate:
   script:
     - ulimit -c 0
     - timeout -s QUIT 600 flate test all --path cluster --no-progress
+      --supply cluster/flux-system/cluster-ips.yaml
+      --supply cluster/flux-system/cluster-settings.yaml
+      --supply cluster/flux-system/cluster-secrets.enc.yaml
