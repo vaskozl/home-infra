@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/podtemplate-v1.json
-# pkgupdate's checkPodTemplate (the "Checks" section of its README). The
-# controller sets the command and workingDir, and narrows the work mount's
-# subPath to the run's own directory.
+# The default environment in pkgupdate's checkPodTemplates (the "Checks"
+# section of its README). The controller sets the command and workingDir,
+# narrows the work mount's subPath to the run's own directory and each cache
+# mount's to the repository's, so one repo cannot poison another's Go cache.
 apiVersion: v1
 kind: PodTemplate
 metadata:
@@ -11,6 +12,8 @@ template:
   metadata:
     labels:
       app.kubernetes.io/name: rekon-check
+    annotations:
+      rekon.dev/cache-volumes: go-cache
   spec:
     priorityClassName: batch
     serviceAccountName: rekon-check
