@@ -35,7 +35,7 @@ spec:
                   value: /cache
                 - name: RENOVATE_ALLOWED_COMMANDS
                   value: |-
-                    ["^\\.gitlab/bump-epochs\\.pl --base-ref HEAD$", "^tools/tidy\\.sh$"]
+                    ["^\\.gitlab/bump-epochs\\.pl --base-ref HEAD$", "^tools/tidy\\.sh$", "^tools/ui-build\\.sh$"]
               envFrom:
                 - secretRef:
                     name: renovate-env
