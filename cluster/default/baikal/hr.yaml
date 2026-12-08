@@ -25,6 +25,18 @@ spec:
             image:
               repository: ghcr.io/vaskozl/baikal
               tag: 0.13.1@sha256:8083ec74472b6795dd3adaf854c2a19be287bf38ddfebc4244f56bfac574b40a
+            # Upgrade on start; nginx only allows /admin/install/ from localhost.
+            lifecycle:
+              postStart:
+                exec:
+                  command:
+                    - sh
+                    - -c
+                    - |
+                      for i in $(seq 30); do
+                        wget -qO /dev/null 'http://127.0.0.1/admin/install/?upgradeConfirmed=1' && exit 0
+                        sleep 1
+                      done
             probes:
               liveness:
                 enabled: true
@@ -68,6 +80,16 @@ spec:
         parentRefs:
           - name: internal
             namespace: agentgateway
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 80
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  set:
+                    - name: X-Forwarded-Proto
+                      value: https
     service:
       app:
         controller: baikal
