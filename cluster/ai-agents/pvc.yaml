@@ -40,3 +40,16 @@ spec:
   resources:
     requests:
       storage: 100Gi
+---
+# Go build and module caches for check pods, kept apart from the agents' home.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rekon-check-go-cache
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs-client
+  resources:
+    requests:
+      storage: 20Gi

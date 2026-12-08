@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/podtemplate-v1.json
+# The default environment in pkgupdate's checkPodTemplates (the "Checks"
+# section of its README). The controller sets the command and workingDir,
+# narrows the work mount's subPath to the run's own directory and each cache
+# mount's to the repository's, so one repo cannot poison another's Go cache.
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: rekon-check
+  namespace: ai-agents
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: rekon-check
+    annotations:
+      rekon.dev/cache-volumes: go-cache
+  spec:
+    priorityClassName: batch
+    serviceAccountName: rekon-check
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    dnsConfig:
+      options:
+        - name: ndots
+          value: "1"
+    nodeSelector:
+      kubernetes.io/arch: amd64
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+      runAsNonRoot: true
+      fsGroup: 568
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    containers:
+      - name: check
+        image: ghcr.io/vaskozl/rekon-ci:1.27.4@sha256:621ac4dc0dbb4871787e5db8be5ac565cb525a44e028fe81f7c4b0d93ec77c68
+        env:
+          - name: HOME
+            value: /tmp
+          - name: GOCACHE
+            value: /cache/go-build
+          - name: GOMODCACHE
+            value: /cache/gomod
+        # CI's rekon-ci jobs peak at 0.7Gi RSS (p50) and 6.9Gi (p90) with
+        # PostgreSQL suites included; checks run a lighter subset.
+        resources:
+          limits:
+            cpu: 4
+            memory: 8Gi
+          requests:
+            cpu: 500m
+            memory: 2Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+          - name: work
+            mountPath: /home/nonroot/.cache/pkgupdate/work
+            subPath: .cache/pkgupdate/work
+          - name: go-cache
+            mountPath: /cache
+          - name: tmp
+            mountPath: /tmp
+    volumes:
+      - name: work
+        persistentVolumeClaim:
+          claimName: rekon-home
+      - name: go-cache
+        persistentVolumeClaim:
+          claimName: rekon-check-go-cache
+      - name: tmp
+        emptyDir:
+          sizeLimit: 4Gi
