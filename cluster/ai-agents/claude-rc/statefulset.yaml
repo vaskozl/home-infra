@@ -24,7 +24,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: claude
-          image: registry.sko.ai/doudous/rekon/agent:0.0.111@sha256:1e9f01e745cceab8216118d17946a10f746a656cff690cef5ac7e983a16cc24d
+          image: registry.sko.ai/doudous/rekon/agent:0.0.111@sha256:0d66465a3f71f1bdb3a917c2856fd6cd7358318c9c8b2190c923ffcf732a913d
           command: [claude]
           args: [--dangerously-skip-permissions, remote-control]
           workingDir: /home/nonroot/code
@@ -102,7 +102,7 @@ spec:
               mountPath: /home/nonroot
         - name: chromium
           restartPolicy: Always
-          image: ghcr.io/vaskozl/chromium:158.0.8127.107@sha256:ce8e61639185dd954a2346ebac029f2e8d640671cdcaa43a9fe69fdbf27ff9f8
+          image: ghcr.io/vaskozl/chromium:158.0.8127.107@sha256:1f873c1bfe1743caa53e0acc14337771ea26390fe4750aa87683fb99b36223d7
           args: [--headless, --remote-debugging-port=9222, --user-data-dir=/tmp/chrome]
           resources:
             limits:
