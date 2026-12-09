@@ -53,8 +53,12 @@ spec:
             # Pis have 4 cores; heavy Rust builds (niri) blow the 3h timeout at 1.
             cpu_limit = "3"
             cpu_limit_overwrite_max_allowed = "4"
-            memory_request = "3Gi"
+            # ~2.5Gi is free per Pi, so a 2Gi default lets two jobs run at once;
+            # heavier jobs raise it with KUBERNETES_MEMORY_REQUEST.
+            memory_request = "2Gi"
             memory_limit = "6Gi"
+            memory_request_overwrite_max_allowed = "4Gi"
+            memory_limit_overwrite_max_allowed = "6Gi"
             service_cpu_request = "100m"
             service_cpu_limit = "1"
             service_memory_request = "50Mi"
