@@ -16,7 +16,7 @@ spec:
         spec:
           containers:
             - args: [/script/ci-monitor.pl]
-              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:da3d6ca867ae5b00a7b329d96272d298945ab5a6b826c60a5103f7ee6d950010
+              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:89a6db90b806254a993b06ed40e3b63bd02be07e488d8c79fb5c47b9bbdacd95
               name: ci-monitor
               env:
                 - name: GITLAB_HOST
