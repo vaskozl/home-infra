@@ -116,7 +116,7 @@ template:
             mountPath: /home/nonroot
       - name: chromium
         restartPolicy: Always
-        image: ghcr.io/vaskozl/chromium:159.0.8154.58@sha256:4ac79ff3992255a5581f990697da5cede3418c3959a627f5bf4f7ef81eb35447
+        image: ghcr.io/vaskozl/chromium:159.0.8154.58@sha256:bfa8ce48a8d23db575c7791134c995d1a9e47d60d526cfc671528b8e6cd5004c
         args: [--headless, --remote-debugging-port=9222, --user-data-dir=/tmp/chrome]
         resources:
           limits:
@@ -133,7 +133,7 @@ template:
             mountPath: /tmp/screenshots
       - name: chrome-devtools-mcp
         restartPolicy: Always
-        image: ghcr.io/vaskozl/node:latest@sha256:7c472e72ba990143aad30529102e909510de56ee4aae76bb89eb751c5f9cc4bc
+        image: ghcr.io/vaskozl/node:latest@sha256:a7f936c2b20a2b4e7482fb3128f3fae335017c7076124792bb9aaff5e4ce3fe7
         command: ["npx"]
         args:
           - -y

@@ -37,7 +37,7 @@ spec:
             value: "1"
       initContainers:
         - name: sentinel
-          image: &image ghcr.io/vaskozl/redis:8.12.2@sha256:70ec3d3ce10f27140d39f034bf3dd2cd853616b44a2cecab4356e8be867a0778
+          image: &image ghcr.io/vaskozl/redis:8.12.2@sha256:b34bb50bd3fce74995bb500fccea25def8006e27d95aaf8f45b22a44f4a050d4
           restartPolicy: Always
           command: ["/usr/local/bin/sentinel.sh"]
           env: &env
@@ -80,7 +80,7 @@ spec:
             - name: run-redis
               mountPath: /run/redis
         - name: labeler
-          image: ghcr.io/vaskozl/kubectl:1.37@sha256:8ac44b17bb9adb354dfa640fbcb2282a0e54e22c08a3e074336b28d38117deab
+          image: ghcr.io/vaskozl/kubectl:1.37@sha256:182b1f464eaecef5c2292d5420c747e319d8ce7c0da2972cc5ea6192031c7207
           restartPolicy: Always
           command: ["/usr/local/bin/update-master-label.sh"]
           env: *env
