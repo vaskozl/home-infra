@@ -27,7 +27,7 @@ spec:
             args: ["--requirepass", "$(secret)", "--appendonly", "yes", "--save", ""]
             image:
               repository: ghcr.io/vaskozl/redis
-              tag: 8.12.2@sha256:70ec3d3ce10f27140d39f034bf3dd2cd853616b44a2cecab4356e8be867a0778
+              tag: 8.12.2@sha256:b34bb50bd3fce74995bb500fccea25def8006e27d95aaf8f45b22a44f4a050d4
             probes:
               # Wide margin: a restart never fixes an I/O stall on a busy node.
               liveness:
