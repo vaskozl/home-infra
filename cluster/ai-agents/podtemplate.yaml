@@ -50,6 +50,8 @@ template:
         envFrom:
           - configMapRef:
               name: agent-env
+          - secretRef:
+              name: agents-env
         env:
           - name: PGSTORE_TEST_DSN
             value: postgres://postgres@127.0.0.1:15432/postgres?sslmode=disable

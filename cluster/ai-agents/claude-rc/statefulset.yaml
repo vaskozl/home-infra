@@ -31,6 +31,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: agent-env
+            - secretRef:
+                name: agents-env
           env:
             - name: CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC
               value: ""
