@@ -33,15 +33,15 @@ spec:
       replicaCount: 1
       image:
         repository: ghcr.io/vaskozl/cert-manager-cainjector
-        tag: 1.20.5@sha256:dbbc82092f9eaca930644f0299ca49d329574e749975978dd3e47d4a4b0f8707
+        tag: 1.20.5@sha256:35f56614354953303ad2c88d46d7919d6d42a11ae76ee73bb9e8ef2358995429
     acmesolver:
       image:
         repository: ghcr.io/vaskozl/cert-manager-acmesolver
-        tag: 1.20.5@sha256:1d9b181d965663f666113cc4ac0c58c4f1b8f22ebd0152e661c63dbbeea8f8c4
+        tag: 1.20.5@sha256:32629203372e50396b01527cbf93d0feb0aed8a8ee28bed1c27f75d5c90a277a
     webhook:
       image:
         repository: ghcr.io/vaskozl/cert-manager-webhook
-        tag: 1.20.5@sha256:84901e90f21f5d4b94c0be705867603368537972bae81610c392fdf8fe3346cb
+        tag: 1.20.5@sha256:786f098f2ea8e2196e3ad0a64af214e84bef832f006818a9281dab558a4516ea
     installCRDs: true
     extraArgs:
       - --dns01-recursive-nameservers=1.1.1.1:53
