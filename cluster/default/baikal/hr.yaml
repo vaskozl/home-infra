@@ -24,7 +24,7 @@ spec:
               SMTPHOST: mx-maddy.mailserver.svc.cluster.local:2225
             image:
               repository: ghcr.io/vaskozl/baikal
-              tag: 0.13.1@sha256:59c401dee41e6f883038e7e79aa52783d8083105fe9021bcc0b655d6337d0ab5
+              tag: 0.13.1@sha256:0840610a784011fb3ce8a2da5b459f98922e031c5577f5a94bf1dd767462ba14
             # Upgrade on start; nginx only allows /admin/install/ from localhost.
             lifecycle:
               postStart:
