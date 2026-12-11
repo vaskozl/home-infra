@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vaskozl/golink
-              tag: 1.0.0@sha256:c522adf303652c3db116e6464836518af7dce8c118be8fbd8e33757ef80e3d09
+              tag: 1.0.0@sha256:1dee96541b0be196f0507a76a1dd9175ee770800e59a206258e5ed3226eab37c
             args:
               - "-dev-listen=[::]:3000"
               - "-sqlitedb=/home/nonroot/golink.db"
