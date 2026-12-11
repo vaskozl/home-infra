@@ -142,7 +142,7 @@ spec:
           capabilities:
             add: ["SYS_ADMIN"]
           allowPrivilegeEscalation: true
-        image: ghcr.io/vaskozl/synology-csi:1.4.0@sha256:b068d13d2a776e76c1e0dfb56990e1877d3083575e785be7dc55bce3b7fc8b43
+        image: ghcr.io/vaskozl/synology-csi:1.4.0@sha256:ec5f4c48228f4c0889785ee343c595acada6173ecd49de4cac63c538a7380513
         args:
         - --nodeid=NotUsed
         - --endpoint=$(CSI_ENDPOINT)
