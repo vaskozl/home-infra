@@ -16,7 +16,7 @@ spec:
             # volume; every cache key bump leaves the old cache.zip behind.
             # Live keys are rewritten on each push, so only abandoned ones age.
             - name: prune
-              image: ghcr.io/vaskozl/busybox:latest@sha256:acd8408fadccc88eb55605ab972486712b940f8fc597977532f3b32d1a379f7d
+              image: ghcr.io/vaskozl/busybox:latest@sha256:3e84f9e7e75b2fa64cb0f65e7d51d072ed3032cd57eb07d8be66546be9c172e3
               command:
                 - find
                 - /cache
