@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vaskozl/maddy
-              tag: 0.9.8@sha256:f0eb8ae245c93824aa5e07e5c8e058b6dcae00677e8daf4479f73969009e68cb
+              tag: 0.9.8@sha256:98722782c2c48250dcc4eb41028edc2b3a02270f09948ee3076597f696e50ac1
             envFrom:
               - secretRef:
                   name: maddy-secrets
