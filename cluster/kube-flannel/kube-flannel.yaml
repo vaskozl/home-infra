@@ -134,7 +134,7 @@ spec:
       serviceAccountName: flannel
       initContainers:
         - name: install-config
-          image: ghcr.io/vaskozl/flannel:0.28.11@sha256:be49c1060f22c3f4833d212beea4818f005339e87b89c5fa983c3ce5a8f0efc5
+          image: ghcr.io/vaskozl/flannel:0.28.11@sha256:757e7fb32c1683dc73770b33824c685537898fb53f1621c4f498d85d0b9058ee
           command:
             - cp
           args:
@@ -148,7 +148,7 @@ spec:
               mountPath: /etc/kube-flannel/
       containers:
         - name: kube-flannel
-          image: ghcr.io/vaskozl/flannel:0.28.11@sha256:be49c1060f22c3f4833d212beea4818f005339e87b89c5fa983c3ce5a8f0efc5
+          image: ghcr.io/vaskozl/flannel:0.28.11@sha256:757e7fb32c1683dc73770b33824c685537898fb53f1621c4f498d85d0b9058ee
           command:
             - flanneld
           args:
