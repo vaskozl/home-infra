@@ -50,7 +50,7 @@ spec:
             helper_image = "ghcr.io/vaskozl/gitlab-runner-helper:latest"
             pull_policy = ["always", "if-not-present"]
             cpu_request = "500m"
-            cpu_limit = "1"
+            cpu_limit = "1500m"
             memory_request = "2Gi"
             memory_limit = "4Gi"
             cpu_request_overwrite_max_allowed = "2"
