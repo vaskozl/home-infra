@@ -40,7 +40,7 @@ spec:
                   mountPath: /tools
           containers:
             - name: prune
-              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:90ec85621102789b01b156aa0e7a2798bd3b6b1375f612372d1c52ab618b643f
+              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:c9ab551fd1be45d69b28b310a21be3950e87d7dca78c92fb2348c2cf4ad7c3b4
               # The doudous/packages main pipeline writes origins.txt.
               args:
                 - /script/apks-prune.pl
