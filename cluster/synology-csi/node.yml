@@ -85,7 +85,7 @@ spec:
         securityContext:
           privileged: true
         imagePullPolicy: IfNotPresent
-        image: ghcr.io/vaskozl/synology-csi:1.4.0@sha256:d338552cb6080a74d200bcff3235451ab520c75752c9c867afa0744183c516c8
+        image: ghcr.io/vaskozl/synology-csi:1.4.0@sha256:e395199e96947f3239b5a6d6af48b36526df8a90e2ffff567f4453dfa18478df
         args:
         - --nodeid=$(KUBE_NODE_NAME)
         - --endpoint=$(CSI_ENDPOINT)
