@@ -1,7 +1,7 @@
 version: '3'
 services:
   restic:
-    image: ghcr.io/vaskozl/rest-server:0.15.0@sha256:195385bab088fa94f9826ec32cdc8906336be8a3f0150df692e0c9e3c988a3f6
+    image: ghcr.io/vaskozl/rest-server:0.15.0@sha256:fa82b2da4c7d0a7a84a3318f439d1c6b099443c56eed41b389c0372f6f30f509
     container_name: restic
     restart: unless-stopped
     network_mode: host
