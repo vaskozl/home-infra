@@ -135,7 +135,7 @@ template:
             mountPath: /tmp/screenshots
       - name: chrome-devtools-mcp
         restartPolicy: Always
-        image: ghcr.io/vaskozl/node:latest@sha256:4e32f5163e7bdc96550e78c24139ebfbbcd97b6e341215ee1953fae389179e77
+        image: ghcr.io/vaskozl/node:latest@sha256:69be6087a594f08aec19965fcbdd478b9cbc3aed8caa69a781f39d07cf5ac90f
         command: ["npx"]
         args:
           - -y
