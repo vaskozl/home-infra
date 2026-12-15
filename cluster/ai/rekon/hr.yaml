@@ -33,7 +33,7 @@ spec:
           app: &api
             image: &appImage
               repository: registry.sko.ai/doudous/rekon/pkgupdate
-              tag: 0.0.113@sha256:4dfe1f43c75cf9c939f3dc24d004c262691507dc3bf6b018049478f1329b2f02
+              tag: 0.0.114@sha256:9d7a134e8e2b3a2ae56c659adb13b969b1f32b02c32f2aaec1afdaf47d001395
             args:
               - -db
               - postgres://postgres@rekon-postgres/rekon?sslmode=disable
