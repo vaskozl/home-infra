@@ -81,8 +81,9 @@ template:
         volumeMounts:
           - name: pgdata
             mountPath: /var/lib/postgresql
-          - name: pgrun
-            mountPath: /var/run/postgresql
+          # Wolfi's postgres keeps its socket and lock file in /tmp.
+          - name: pgtmp
+            mountPath: /tmp
     containers:
       - name: check
         image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:9d9e38cbdd050399f9cc0a4e8010cacb90852461cfc43108faf735944089b6ce
@@ -130,7 +131,7 @@ template:
       - name: pgdata
         emptyDir:
           sizeLimit: 4Gi
-      - name: pgrun
+      - name: pgtmp
         emptyDir:
           medium: Memory
-          sizeLimit: 1Mi
+          sizeLimit: 16Mi
