@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/podtemplate-v1.json
+# The rekon-check environment plus a throwaway PostgreSQL native sidecar, for
+# checks with `environment: postgres`. Its startup probe holds `check` back
+# until it accepts TCP connections. It listens on 127.0.0.1 only: ../common
+# opens ingress from the rest of the namespace.
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: postgres
+  namespace: ai-agents
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: rekon-check
+      app.kubernetes.io/component: postgres
+    annotations:
+      rekon.dev/cache-volumes: go-cache
+  spec:
+    priorityClassName: rekon-check
+    serviceAccountName: rekon-check
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    dnsConfig:
+      options:
+        - name: ndots
+          value: "1"
+    nodeSelector:
+      kubernetes.io/arch: amd64
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+      runAsNonRoot: true
+      fsGroup: 568
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    initContainers:
+      - name: postgres
+        image: ghcr.io/vaskozl/postgresql:18.7@sha256:317b406a806dfbd70aa2435290612dd39bf1df26529507d59490f853b1972e9d
+        restartPolicy: Always
+        args:
+          - -c
+          - listen_addresses=127.0.0.1
+          - -c
+          - max_connections=500
+          - -c
+          - fsync=off
+          - -c
+          - synchronous_commit=off
+          - -c
+          - full_page_writes=off
+        env:
+          - name: POSTGRES_PASSWORD
+            value: rekon
+          # initdb's default pg_hba trusts 127.0.0.1, so a test of password
+          # auth would pass with any password.
+          - name: POSTGRES_INITDB_ARGS
+            value: --auth-host=scram-sha-256
+        # initdb's temporary server listens on the socket only, so this passes
+        # once the real one is up.
+        startupProbe:
+          exec:
+            command: [pg_isready, -h, 127.0.0.1, -U, postgres]
+          periodSeconds: 1
+          failureThreshold: 120
+        # rekon's CI postgres service peaks at 335Mi (p50) and 550Mi (max)
+        # working set and saturates its 1-core limit.
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 384Mi
+        securityContext:
+          runAsUser: 70
+          runAsGroup: 70
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+          - name: pgdata
+            mountPath: /var/lib/postgresql
+          - name: pgrun
+            mountPath: /var/run/postgresql
+    containers:
+      - name: check
+        image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:9d9e38cbdd050399f9cc0a4e8010cacb90852461cfc43108faf735944089b6ce
+        env:
+          - name: HOME
+            value: /tmp
+          - name: GOCACHE
+            value: /cache/go-build
+          - name: GOMODCACHE
+            value: /cache/gomod
+          - name: PGSTORE_TEST_DSN
+            value: postgres://postgres:rekon@127.0.0.1:5432/postgres?sslmode=disable
+        resources:
+          limits:
+            cpu: 4
+            memory: 8Gi
+          requests:
+            cpu: 500m
+            memory: 2Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+          - name: work
+            mountPath: /home/nonroot/.cache/pkgupdate/work
+            subPath: .cache/pkgupdate/work
+          - name: go-cache
+            mountPath: /cache
+          - name: tmp
+            mountPath: /tmp
+    volumes:
+      - name: work
+        persistentVolumeClaim:
+          claimName: rekon-home
+      - name: go-cache
+        persistentVolumeClaim:
+          claimName: rekon-check-go-cache
+      - name: tmp
+        emptyDir:
+          sizeLimit: 4Gi
+      # PGDATA is a subdirectory, created by the entrypoint as uid 70, since
+      # initdb refuses a data dir it cannot chmod to 0700.
+      - name: pgdata
+        emptyDir:
+          sizeLimit: 4Gi
+      - name: pgrun
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi

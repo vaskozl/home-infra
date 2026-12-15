@@ -15,6 +15,7 @@ spec:
   # nfs-subdir does not enforce the PVC size and statfs reports the whole NAS,
   # so this budget is what bounds the caches under /home/nonroot.
   cacheBudgetGiB: 40
-  checkPodTemplates: [ai-agents/rekon-check]
+  checkPodTemplates: [ai-agents/rekon-check, ai-agents/postgres]
+  checkImageRegistry: ghcr.io/vaskozl/rekon-checks
   checkImagePrefixes: [ghcr.io/vaskozl/]
   checkRunLimit: 2
