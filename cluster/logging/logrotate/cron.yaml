@@ -17,7 +17,7 @@ spec:
         spec:
           containers:
             - name: logrotate
-              image: &image ghcr.io/vaskozl/logrotate:3.22.0@sha256:7cffc3b80f520637caa5172def5925783ee8d7868c77199c84c3566506a40604
+              image: &image ghcr.io/vaskozl/logrotate:3.22.0@sha256:dfbe8c5826ff75d49573e5435af570477964f2a91cff9588a298e7830098ff22
               args: ['-v', '/config/logrotate.conf', '-s', '/var/log/k8s/logrotate.status']
               resources:
                 requests:
