@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/resourcequota-v1.json
+# Bounds check pods only (agent turns are batch, not rekon-check). pkgupdate
+# leaves a check pending when this refuses its pod, so it is the pod-level
+# concurrency bound: checkRunLimit (2) runs of rekon's checks, at most three
+# in flight each, plus headroom for a postgres sidecar.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rekon-check
+spec:
+  hard:
+    pods: "6"
+    requests.cpu: "4"
+    requests.memory: 16Gi
+  scopeSelector:
+    matchExpressions:
+      - scopeName: PriorityClass
+        operator: In
+        values: [rekon-check]

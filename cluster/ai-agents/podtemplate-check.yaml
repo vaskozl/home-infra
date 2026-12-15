@@ -15,7 +15,7 @@ template:
     annotations:
       rekon.dev/cache-volumes: go-cache
   spec:
-    priorityClassName: batch
+    priorityClassName: rekon-check
     serviceAccountName: rekon-check
     automountServiceAccountToken: false
     enableServiceLinks: false
