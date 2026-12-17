@@ -1,7 +1,7 @@
 version: '3'
 services:
   s3:
-    image: ghcr.io/vaskozl/minio:0.20261214@sha256:4d2c7b7b40b6b7deb37611c3db3ac6f370f8a213e8ea3c9602bfc37e8dcdab61
+    image: ghcr.io/vaskozl/minio:0.20261214@sha256:b20d8a29d3a1ef2f132f34e2e05561fa81927eb75902228b568f42c11bdf1b75
     command: server /data --console-address ":9001"
     restart: unless-stopped
     user: 1026:100
