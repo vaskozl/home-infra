@@ -41,7 +41,7 @@ spec:
     webhook:
       image:
         repository: ghcr.io/vaskozl/cert-manager-webhook
-        tag: 1.20.5@sha256:e41cba4c88114d175e871d80c8a212dcb965cc05741f7bde7b28d987296a9fa8
+        tag: 1.20.5@sha256:24dd20a172117207dbd270108dbb13380944c997cc6f1edc53f48069d45a22ca
     installCRDs: true
     extraArgs:
       - --dns01-recursive-nameservers=1.1.1.1:53
