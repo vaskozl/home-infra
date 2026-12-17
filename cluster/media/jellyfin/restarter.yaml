@@ -41,5 +41,5 @@ spec:
           serviceAccountName: jellyfin-restart
           containers:
             - name: kubectl
-              image: ghcr.io/vaskozl/kubectl:1.37@sha256:910eb5e44881d82a5a5d1e66e62d9d052a8307bba16efbcd0e3a6d3d4b354edd
+              image: ghcr.io/vaskozl/kubectl:1.37@sha256:213bc75387cbd85c440a55705ac4a56121157d0f1c1b5ab18ef9c2fecca64065
               args: [rollout, restart, sts/jellyfin]
