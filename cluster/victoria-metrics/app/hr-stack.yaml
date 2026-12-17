@@ -337,7 +337,7 @@ spec:
         # Keep digest out of `tag` — the subchart's daemonset.yaml runs
         # `semverCompare ">=1.4.0-0" .Values.image.tag` and chokes on `@sha256:`.
         tag: 1.13.1
-        digest: sha256:776b1419b5f7407e6df6327529e359be209df99581bf1c2145e9191eeaa0cd6f
+        digest: sha256:4c1600315ddbee85ed9953764e92ab2318536ba0dca0b78183f0b695b23d9a17
       extraArgs:
         - --collector.disable-defaults
         - --collector.uname
