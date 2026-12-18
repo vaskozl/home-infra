@@ -53,8 +53,6 @@ template:
           - secretRef:
               name: agents-env
         env:
-          - name: CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC
-            value: ""
           - name: PGSTORE_TEST_DSN
             value: postgres://postgres@127.0.0.1:15432/postgres?sslmode=disable
           - name: GITLAB_TOKEN
