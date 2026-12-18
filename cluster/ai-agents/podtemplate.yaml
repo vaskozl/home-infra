@@ -79,6 +79,9 @@ template:
           - name: config
             mountPath: /etc/claude-code/managed-mcp.json
             subPath: managed-mcp.json
+          - name: config
+            mountPath: /etc/claude-code/managed-settings.json
+            subPath: managed-settings.json
           - name: screenshots
             mountPath: /tmp/screenshots
     initContainers:
