@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://gitlab.sko.ai/doudous/rekon/-/raw/main/apps/pkgupdate/types/objects.schema.json
+# Seeded Routines: a restart converges each one onto this file, so edit prompts
+# here, not in the UI.
+apiVersion: v1alpha1
+kind: routines
+metadata:
+  workspace: doudous
+spec:
+  name: heartbeat
+  disabled: true
+  schedule: 0 6 * * 1
+  priority: -1
+  timeoutMinutes: 10
+  prompt: |-
+    Report what this turn can use, and change nothing.
+
+    List the MCP servers available to you and, for each of glab, codex and
+    claude, whether it is on PATH and its version. Do not file issues or write
+    anywhere: reply with the list only.

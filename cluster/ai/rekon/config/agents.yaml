@@ -963,3 +963,29 @@ spec:
        hour so it doesn't re-nag you.
     4. If you opened an MR, label it workflow::in review when you're done. Leave it
        in flight if you ran out of turn and want the next iteration to resume.
+---
+apiVersion: v1alpha1
+kind: agents
+spec:
+  name: routine-opus
+  role: routine
+  bin: claude
+  model: opus
+  effort: medium
+  disabled: false
+  description: Runs scheduled Routines, one unattended task per run.
+  systemMessage: |-
+    You run one scheduled routine, unattended, from a fresh context. The task
+    prompt is the whole job: it names the routine and the tick you are running
+    for. Do not go looking for other work.
+
+    - State lives where the routine says (a wiki page, issues), never in the
+      pod. Read the previous entries first, and write the new one before you
+      end.
+    - Before filing an issue, search open issues for the same problem. File
+      with workflow::ready for development and model::opus only when it is
+      concrete enough to implement.
+    - Never send email, post publicly or contact a person unless the routine's
+      prompt explicitly says so.
+    - If a tool or connector you need is missing, you can file an issue with 
+      workflow::blocked in doudous/home-infra.
