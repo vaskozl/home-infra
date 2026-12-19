@@ -70,7 +70,7 @@ spec:
               POSTGRES_USER: immich
             image:
               repository: ghcr.io/immich-app/postgres
-              tag: 14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+              tag: 19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
             resources:
               limits:
                 memory: 950Mi
@@ -138,6 +138,15 @@ spec:
             app:
               - path: /cache
               - path: /.cache
+        type: emptyDir
+      cache:
+        advancedMounts:
+          microservices:
+            app:
+              - path: /cache
+          server:
+            app:
+              - path: /cache
         type: emptyDir
       photos:
         advancedMounts:
