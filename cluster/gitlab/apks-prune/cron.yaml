@@ -17,7 +17,7 @@ spec:
           # wolfictl signs the index; its binary runs as is on the wolfi perl image.
           initContainers:
             - name: wolfictl
-              image: ghcr.io/vaskozl/wolfictl:0.39.35@sha256:1632eddb4ce930a181c8ca55c901cc923c03d575e9119a02b234dfc4b47efdca
+              image: ghcr.io/vaskozl/wolfictl:0.39.35@sha256:abb58ba0d87afd8f057afc99784f851883d2f645a7d7ad09577f58fcc8d47c03
               command: [cp, /usr/bin/wolfictl, /tools/wolfictl]
               resources:
                 requests:
@@ -40,7 +40,7 @@ spec:
                   mountPath: /tools
           containers:
             - name: prune
-              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:b2d269e775d9208fc8b4d99a0f3e6a2f153587b6ad3f65905abe2eae3a942c1f
+              image: ghcr.io/vaskozl/perl-mojolicious:9.55@sha256:69fc47a324effafe69be1338b7a5230560b83233a466321ef5cef66dbe031dcb
               # The doudous/packages main pipeline writes origins.txt.
               args:
                 - /script/apks-prune.pl
