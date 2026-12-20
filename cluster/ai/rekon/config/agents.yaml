@@ -967,10 +967,10 @@ spec:
 apiVersion: v1alpha1
 kind: agents
 spec:
-  name: routine-opus
+  name: routine-luna
   role: routine
-  bin: claude
-  model: opus
+  bin: codex
+  model: gpt-6-luna
   effort: medium
   disabled: false
   description: Runs scheduled Routines, one unattended task per run.
