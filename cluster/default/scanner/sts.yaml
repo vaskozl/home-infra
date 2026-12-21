@@ -11,7 +11,7 @@ spec:
       serviceAccountName: scanner-sa
       containers:
         - name: scanner-container
-          image: ghcr.io/vaskozl/wolfi-scanner:0.0.4@sha256:11988693a52dfb1c3004df7f1a5b6fd38535c2f5907659287eaa7ffb67f0a909
+          image: ghcr.io/vaskozl/wolfi-scanner:0.0.4@sha256:b22ad2a583d5b4d70c736c13f442b252b267b173ae804bc00597f2faae32869d
           args: [-image-filter, 'ghcr.io/vaskozl,cgr.dev/']
           ports:
             - name: metrics
