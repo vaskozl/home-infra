@@ -82,6 +82,9 @@ template:
           - name: config
             mountPath: /etc/claude-code/managed-settings.json
             subPath: managed-settings.json
+          - name: config
+            mountPath: /etc/codex/config.toml
+            subPath: codex-config.toml
           - name: screenshots
             mountPath: /tmp/screenshots
     initContainers:
