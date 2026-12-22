@@ -1,0 +1,11 @@
+# Codex twin of managed-mcp.json, mounted at /etc/codex/config.toml.
+mcp_oauth_credentials_store = "file"
+
+[mcp_servers.chrome-devtools]
+url = "http://127.0.0.1:9223/mcp"
+
+[mcp_servers.victoriametrics]
+url = "http://mcp-victoriametrics.victoria-metrics.svc:8080/mcp"
+
+[mcp_servers.wiki]
+url = "https://wiki.veroso.net/mcp"
