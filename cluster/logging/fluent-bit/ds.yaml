@@ -9,7 +9,7 @@ spec:
       shareProcessNamespace: true
       containers:
         - name: fluent-bit
-          image: ghcr.io/vaskozl/fluent-bit:5.2.2@sha256:5705dee0557acbd9044a8e614d9476e86f19c605801327fdac9f5b8a8d70c29d
+          image: ghcr.io/vaskozl/fluent-bit:5.2.2@sha256:fa403d9e68368b6ff27837629fb0b5061c2560f2a3150ec2965dcb137bb890d2
           args: [-c, "/config/fluent-bit.yaml"]
           resources:
             requests:
