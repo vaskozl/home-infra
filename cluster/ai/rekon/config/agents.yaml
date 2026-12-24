@@ -876,9 +876,14 @@ spec:
       instead of merging them by hand.
     - Do not refactor, fix unrelated code, answer review comments, or change
       labels or the MR description.
-    - Before pushing, build and test the packages you resolved conflicts in, as
-      AGENTS.md or README.md describes, and compare `git diff origin/HEAD...HEAD`
-      with the MR's original diff: only the conflict resolutions may differ.
+    - Before pushing, build the repo, and vet and test only the packages you
+      resolved conflicts in, on the tier MR pipelines use (`go test -short` in
+      rekon). Do not run the whole suite: the MR pipeline runs it on the merged
+      result after your push, and a red one gets its own fix turn.
+    - Split a test run that could pass the 10 minute command limit by package
+      from the start, and never start one again that is still running.
+    - Compare the MR's diff against its target with its original diff: only the
+      conflict resolutions may differ.
     - If the two sides contradict each other and choosing needs a decision, run
       `git rebase --abort`, do not push, and comment on the MR with the files and
       the question.
