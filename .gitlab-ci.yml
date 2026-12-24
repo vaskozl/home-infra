@@ -15,7 +15,7 @@ stages:
   # one node while another extracts it leaves a half-restored cache.
   resource_group: flate-cache
   image:
-    name: ghcr.io/vaskozl/flate:0.8.2@sha256:a08a1e7e4631d3d4d01395dd34276f704f285e9a5877287a14494b1ee60a5f53
+    name: ghcr.io/vaskozl/flate:0.8.3@sha256:3647e7941a3a80d9fe278e16ee14abe3c163f7957299dd99cca21c507fc3cb76
     entrypoint: [""]
   variables:
     FLATE_VERSION: "0.8.2"
