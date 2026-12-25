@@ -40,9 +40,9 @@ spec:
     workspace. Contact nobody, buy nothing, and delete the workspace before you
     end.
 
-    File only real issues in doudous/rekon, unplanned, after searching open
-    ones. Add a short dated entry at the top of the wiki page: what you tried,
-    what broke, the issues filed.
+    File only real issues in doudous/rekon, unplanned (no labels), after
+    searching open ones. Add a short dated entry at the top of the wiki page:
+    what you tried, what broke, the issues filed.
 ---
 apiVersion: v1alpha1
 kind: routines
@@ -65,5 +65,5 @@ spec:
 
     Pick the three with the most code to remove. For each show a short before
     and after example and the rough line count. File those as unplanned
-    issues, after checking that they were not already proposed and closed: a
-    proposal a person closed stays closed.
+    issues (no labels), after checking that they were not already proposed and
+    closed: a proposal a person closed stays closed.
