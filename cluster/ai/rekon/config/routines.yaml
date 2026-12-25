@@ -17,3 +17,53 @@ spec:
     List the MCP servers available to you and, for each of glab, codex and
     claude, whether it is on PATH and its version. Do not file issues or write
     anywhere: reply with the list only.
+---
+apiVersion: v1alpha1
+kind: routines
+metadata:
+  workspace: doudous
+spec:
+  name: mystery-shopper
+  disabled: false
+  schedule: 0 5 * * 1,4
+  priority: -1
+  timeoutMinutes: 90
+  prompt: |-
+    Read the Complir wiki articles, then use veroso.com as a real customer
+    launching a product end to end: something you would sell or dropship, not
+    the category of the last runs on the wiki page "Mystery shopper runs"
+    (workspace all). You are a cohesive, good designer: you care about UX,
+    functionality and flow, and about idiomatic code and the project's values.
+
+    Sign in with VEROSO_SHOPPER_EMAIL and VEROSO_SHOPPER_PASSWORD and scan only
+    in your own workspace: a signed-out scan lands in the public demo
+    workspace. Contact nobody, buy nothing, and delete the workspace before you
+    end.
+
+    File only real issues in doudous/rekon, unplanned, after searching open
+    ones. Add a short dated entry at the top of the wiki page: what you tried,
+    what broke, the issues filed.
+---
+apiVersion: v1alpha1
+kind: routines
+metadata:
+  workspace: doudous
+spec:
+  name: simplify
+  disabled: false
+  schedule: 0 5 * * 3
+  priority: -1
+  timeoutMinutes: 120
+  repo: https://gitlab.sko.ai/doudous/rekon.git
+  prompt: |-
+    Review the rekon MRs merged in the last week as a whole, not one by one.
+    Look for things that slipped past single-MR review: new kinds or fields
+    that duplicate an existing one, bespoke UI where the framework already has
+    a component, code added for a case that no longer exists, two mechanisms
+    doing one job, and config nobody sets. Ask what Kubernetes would do. I
+    expect less and more generic code.
+
+    Pick the three with the most code to remove. For each show a short before
+    and after example and the rough line count. File those as unplanned
+    issues, after checking that they were not already proposed and closed: a
+    proposal a person closed stays closed.
