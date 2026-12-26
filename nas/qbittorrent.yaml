@@ -1,7 +1,7 @@
 version: '3'
 services:
   qbittorrent:
-    image: ghcr.io/vaskozl/qbittorrent-nox:5.3.1@sha256:94a202034897753831eeb447f6db2871663e6eb0cb20e1cd299b8fb67cad18b5
+    image: ghcr.io/vaskozl/qbittorrent-nox:5.3.1@sha256:0dfc55ba717cf60b51f5fbc58e79ba0f713510e9d546529e95eec255345b960c
     container_name: qbittorrent
     restart: unless-stopped
     network_mode: host
