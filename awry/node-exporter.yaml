@@ -1,7 +1,7 @@
 version: '3'
 services:
   node-exporter:
-    image: ghcr.io/vaskozl/prometheus-node-exporter:1.13.1@sha256:6a455a60d7b72a5fbab4ed5e7a2da510610e3597e16ce8a8e0ea80bc4c7294d2
+    image: ghcr.io/vaskozl/prometheus-node-exporter:1.13.1@sha256:4bfce83e2bc6a31927d3ff75af34d671f34f06017babe06a504ace2e4ab6c458
     container_name: node-exporter
     network_mode: host
     volumes:
