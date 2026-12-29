@@ -119,7 +119,7 @@ spec:
               mountPath: /tmp/screenshots
         - name: chrome-devtools-mcp
           restartPolicy: Always
-          image: ghcr.io/vaskozl/node:latest@sha256:2c7b3d01e2bd98a8a6b4024b93b5db44c0f05a2470eab2333faef7693166cea8
+          image: ghcr.io/vaskozl/node:latest@sha256:3d9e7c8452473240a92d67ec54edfe74c0b06cd40e54e627c84560adb3029f93
           command: ["npx"]
           args:
             - -y
