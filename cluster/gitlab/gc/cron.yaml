@@ -14,7 +14,7 @@ spec:
           serviceAccountName: gitlab-registry-serviceaccount
           containers:
             - name: kubectl-exec
-              image: ghcr.io/vaskozl/kubectl:1.38@sha256:0411f684f72dc2512ecdd4e7bd26fe54da1091707912d208e3b5a645fbc40cf8
+              image: ghcr.io/vaskozl/kubectl:1.38@sha256:9fdccf36584d801d0650cd916b107daf4d3b187e6354da6ff69aa66a2f7c0a66
               command:
                 - "kubectl"
                 - "exec"
@@ -27,7 +27,7 @@ spec:
                 - "/etc/docker/registry/config.yml"
             # Job pods orphaned by a runner manager restart are never reaped by the runner.
             - name: delete-failed-runner-pods
-              image: ghcr.io/vaskozl/kubectl:1.38@sha256:0411f684f72dc2512ecdd4e7bd26fe54da1091707912d208e3b5a645fbc40cf8
+              image: ghcr.io/vaskozl/kubectl:1.38@sha256:9fdccf36584d801d0650cd916b107daf4d3b187e6354da6ff69aa66a2f7c0a66
               args:
                 - delete
                 - pod
