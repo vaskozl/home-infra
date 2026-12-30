@@ -25,7 +25,7 @@ spec:
               MANAGE_HTTPS_PORT: '443'
             image:
               repository: mbentley/omada-controller
-              tag: '6.4@sha256:d66c1caf14e8b920cfc38a9066d5f6c117b3cd320de61907ea04326ee63903d5'
+              tag: '6.4@sha256:aa9de8107e00d744d2602fad5421ab4c9cd341274124cfd98dd82ae3c71c465e'
             probes:
               liveness:
                 enabled: true
@@ -51,7 +51,7 @@ spec:
               - rm -f /opt/tplink/EAPController/data/db/_repair_incomplete
             image:
               repository: mbentley/omada-controller
-              tag: '6.4@sha256:d66c1caf14e8b920cfc38a9066d5f6c117b3cd320de61907ea04326ee63903d5'
+              tag: '6.4@sha256:aa9de8107e00d744d2602fad5421ab4c9cd341274124cfd98dd82ae3c71c465e'
         statefulset:
           podManagementPolicy: Parallel
           volumeClaimTemplates:
