@@ -35,7 +35,7 @@ template:
         type: RuntimeDefault
     containers:
       - name: check
-        image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:996ae2fe7726e214ee77d701a0b32c064d9cac073723898876303c7e1d14a8d2
+        image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:1829c47f486fb088645e48862531b16d4f79e5684310888689eb68baf52d2feb
         env:
           - name: HOME
             value: /tmp
