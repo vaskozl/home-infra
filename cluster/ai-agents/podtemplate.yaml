@@ -46,7 +46,7 @@ template:
       fsGroupChangePolicy: OnRootMismatch
     containers:
       - name: agent
-        image: registry.sko.ai/doudous/rekon/agent:0.0.126@sha256:14f18264b9cddb2e174260450fcca39d819855af6bfb7421c315f92d5c50eae1
+        image: registry.sko.ai/doudous/rekon/agent:0.0.127@sha256:f84714779bb197d137be6dda8c677f5c37c75d493d863078fd6345e50f496b7b
         envFrom:
           - configMapRef:
               name: agent-env
