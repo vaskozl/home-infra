@@ -16,7 +16,7 @@ spec:
       serviceAccountName: minilb
       containers:
         - name: minilb
-          image: ghcr.io/vaskozl/minilb:1.0.0@sha256:6b69e0b5910358706b4c8d1f38207ab010c07e4bf2ee7454951879af6dde7090
+          image: ghcr.io/vaskozl/minilb:1.0.0@sha256:45f916f178f21c3b7ebb6ee8700a864ed42d22892ea7549f82acaa8db405653f
           ports:
             - containerPort: 53
               hostPort: 5353
