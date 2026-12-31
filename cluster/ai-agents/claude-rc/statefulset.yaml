@@ -102,7 +102,7 @@ spec:
               mountPath: /home/nonroot
         - name: chromium
           restartPolicy: Always
-          image: ghcr.io/vaskozl/chromium:159.0.8154.112@sha256:ed3d6532447945f76f20e741a68df49c56be62c9fbde4026a2cdcb1b59cad38d
+          image: ghcr.io/vaskozl/chromium:159.0.8154.112@sha256:737550b4300a5f2cf395cd76fb933bb9ddb077721d3c4a4453e7d1e8fbc7ec08
           args: [--headless, --remote-debugging-port=9222, --user-data-dir=/tmp/chrome]
           resources:
             limits:
