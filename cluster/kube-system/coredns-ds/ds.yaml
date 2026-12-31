@@ -14,7 +14,7 @@ spec:
       serviceAccountName: coredns
       containers:
         - name: coredns
-          image: ghcr.io/vaskozl/coredns:1.14.7@sha256:5c81a5e67bcd164317243da0699fdefb0caf7708cff8a8e458fbff4499cc19e6
+          image: ghcr.io/vaskozl/coredns:1.14.7@sha256:aacec3a36a564fd2ba812df853adaae88e07d991a3e4c70ef6bffe940bde9c6b
           args:
             - -conf
             - /etc/coredns/Corefile
