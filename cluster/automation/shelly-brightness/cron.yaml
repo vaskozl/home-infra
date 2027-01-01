@@ -16,7 +16,7 @@ spec:
         spec:
           containers:
             - args: [/script/shelly-brightness.pl]
-              image: ghcr.io/vaskozl/perl-libwww:6.83@sha256:429fcd049fb7ae6ed194ff3fd5e7a0fe530808521137d740646c9e3f783a144c
+              image: ghcr.io/vaskozl/perl-libwww:6.83@sha256:69c3bbb61e1e3a66f3cf55204336cf111f93837eb1e2c9f9a49a68a6c54727be
               name: shelly-brightness
               resources:
                 requests:
