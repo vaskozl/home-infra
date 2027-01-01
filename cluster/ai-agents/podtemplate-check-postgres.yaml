@@ -86,7 +86,7 @@ template:
             mountPath: /tmp
     containers:
       - name: check
-        image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:0d5822c968458b6a0dcf880ed02c68a78f90074c78258b4f07c81f62e4b765a1
+        image: ghcr.io/vaskozl/rekon-ci:1.27.5@sha256:a0f2865556214f92edd994018dc1071dfac8589c08a788720688d1e15bfce25d
         env:
           - name: HOME
             value: /tmp
