@@ -80,7 +80,7 @@ spec:
             - name: run-redis
               mountPath: /run/redis
         - name: labeler
-          image: ghcr.io/vaskozl/kubectl:1.38@sha256:710af1dadcf42cedc917e75ae6778a5fef0dbea0ec32395a079825e191cedd29
+          image: ghcr.io/vaskozl/kubectl:1.38@sha256:9e6e3f669bdbca9a8c5475dd697a846ce4c81a047fb9b3e848fdaea19636c6ed
           restartPolicy: Always
           command: ["/usr/local/bin/update-master-label.sh"]
           env: *env
