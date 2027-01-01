@@ -21,7 +21,7 @@ spec:
           - name: net.ipv4.ping_group_range
             value: "568 568"
       containers:
-        - image: ghcr.io/vaskozl/cloudflared:2026.12.2@sha256:0156740dd6993adcb0ded853bf82f4daf56f4ca7bfc6bedd2b0d977ad6856ed8
+        - image: ghcr.io/vaskozl/cloudflared:2026.12.2@sha256:672561726313a3bfe8aa88f9540b435978aa675539d5691b59ec79aacf252026
           name: cloudflared
           env:
             - name: TUNNEL_TOKEN
