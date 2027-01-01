@@ -188,30 +188,8 @@ spec:
                 - namespace="gitlab"
                 - horizontalpodautoscaler="gitlab-sidekiq-all-in-1-v2"
               receiver: 'blackhole'
-            - matchers:
-                - severity=~"warning|critical"
-              receiver: mail-monitoring
-              repeat_interval: 24h
         receivers:
           - name: 'blackhole'
-          - name: "mail-monitoring"
-            email_configs:
-              - to: alertmanager@sko.ai
-                from: alertmanager@sko.ai
-                hello: am.sko.ai
-                smarthost: 'mx-maddy.mailserver.svc.cluster.local:2225'
-                tls_config:
-                  insecure_skip_verify: true
-                send_resolved: true
-                headers:
-                  Subject: >
-                    {{ if eq .Status "resolved" }}👌{{ end }} {{ if eq .Status "firing" }}🚨{{ end }} {{ index .CommonLabels.alertname
-                    }}
-
-                text: >
-                  {{ range .Alerts }} {{ index .Annotations.description }} {{- end }}
-
-                html: ''
     vmsingle:
       spec:
         nodeSelector:
