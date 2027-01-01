@@ -17,17 +17,6 @@ kind: dependencygroups
 metadata:
   workspace: doudous
 spec:
-  name: rekon apps
-  dependencies:
-    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/veroso-com/rekon-veroso]
-    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/veroso-com/rekon-veroso-decide]
-    - [https://gitlab.sko.ai/doudous/flux-infra.git, image, ghcr.io/vaskozl/rekon-wiki]
----
-apiVersion: v1alpha1
-kind: dependencygroups
-metadata:
-  workspace: doudous
-spec:
   name: cert-manager
   dependencies:
     - [https://gitlab.sko.ai/doudous/home-infra.git, image, ghcr.io/vaskozl/cert-manager-controller]
