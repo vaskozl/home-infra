@@ -111,6 +111,9 @@ spec:
         - pciutils
         - powertop-service
     
+        # Boot
+        - bootc-kargs-quiet
+
         # Swap / hibernation
         - bootc-kargs-zswap
         - systemd-default-swapfile
